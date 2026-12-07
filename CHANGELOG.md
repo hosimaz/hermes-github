@@ -15,4 +15,5 @@ First release.
 - `hermes github clone` / `setup-repo`: git in the clone authenticates as the profile through
   `hermes -p <profile> github credential`, with the machine's helpers cleared for that clone only.
 - `repos` allowlist, `allow_write` switch, git author settings, GitHub Enterprise Server support.
-- Audit log of writes, clones and credential hand-outs in the profile's plugin-data folder.
+- Audit log of writes, clones and credential hand-outs in the profile's plugin-data folder (gh commands by name and repository only: arguments can carry secrets).
+- On a gateway serving several profiles, a call with no profile scope gets no token, never the default profile's.

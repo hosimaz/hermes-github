@@ -47,7 +47,7 @@ hermes github setup-repo                        # the same for an existing HTTPS
 hermes github status
 ```
 
-- `hermes github gh …` runs `gh` with the profile's token in that one process and a `gh` config folder of the profile's own. The machine's `gh` login is never used. Commands that would sign `gh` in or out, print the token, or rewrite git's global config (`gh auth login|logout|refresh|switch|token|setup-git`) are refused.
+- `hermes github gh …` runs `gh` with the profile's token in that one process and a `gh` config folder of the profile's own. The machine's `gh` login is never used. `gh auth login|logout|refresh|switch|token|setup-git` are refused, so an agent cannot switch accounts or rewrite git's global config by accident. They are guard rails, not secrecy: an agent with a shell can always get its own token (git's credential helper hands it out by design).
 - `hermes github clone` and `setup-repo` set up a clone so git in it asks `hermes -p <profile> github credential` for credentials. The machine's credential helpers are cleared **for that clone only**, and the profile's git author is set. Other repositories on the machine are untouched. A clone over SSH keeps using its SSH key.
 
 **Two skills**:
@@ -105,7 +105,8 @@ Secret: `GITHUB_TOKEN` (or `GH_TOKEN`).
 ## Security
 
 - The token goes only in the `Authorization` header, only to the configured API's scheme, host and port. A redirect elsewhere is refused.
-- It is never in a tool result, an error, a log line or a command line. `gh` gets it in its environment and git gets it through the credential-helper protocol.
+- It is never in a tool result, an error, a log line or a command line. `gh` gets it in its environment and git gets it through the credential-helper protocol. The audit log records `gh` commands by name and repository only, since arguments can carry secrets.
+- An agent with a shell can obtain its own token (`hermes github credential get`), as git must. What it cannot do through the plugin is obtain another profile's.
 - The `repos` setting is a guard rail for the agent, not a security boundary. The token's own scope is the boundary, so use a fine-grained token limited to the agent's repositories.
 - Agents sharing one Unix user can read each other's files, including `.env`. Separate OS users are the hard boundary.
 - Issue and PR text is marked as untrusted in tool results.

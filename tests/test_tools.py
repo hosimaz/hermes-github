@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from pathlib import Path
 
 import pytest
 from conftest import DECOY, audit_lines, configure, hermes, use
@@ -214,16 +215,18 @@ def test_gh_token_is_accepted_when_github_token_is_absent(fake):
     assert call("github_status")["login"] == "alt"
 
 
-def _fake_hermes_modules(monkeypatch, scope, built):
+def _fake_hermes_modules(monkeypatch, scope, built, multiplex=False, override=None):
     import sys
     import types
     agent = types.ModuleType("agent")
     ss = types.ModuleType("agent.secret_scope")
     ss.current_secret_scope = lambda: scope
+    ss.is_multiplex_active = lambda: multiplex
     ss.build_profile_secret_scope = lambda home: built.setdefault(str(home), {"GITHUB_TOKEN": f"built-{home}"})
     agent.secret_scope = ss
     hc = types.ModuleType("hermes_constants")
-    hc.get_hermes_home = lambda: "/profiles/echo"
+    hc.get_hermes_home = lambda: Path("/profiles/echo")
+    hc.get_hermes_home_override = lambda: override
     monkeypatch.setitem(sys.modules, "agent", agent)
     monkeypatch.setitem(sys.modules, "agent.secret_scope", ss)
     monkeypatch.setitem(sys.modules, "hermes_constants", hc)
@@ -247,3 +250,13 @@ def test_without_a_scope_the_profile_own_secrets_are_built(monkeypatch):
 def test_outside_hermes_there_is_no_secret():
     from conftest import REAL_GET_SECRET
     assert REAL_GET_SECRET("GITHUB_TOKEN") is None  # os.environ holds the decoy; it is never read
+
+
+def test_unscoped_call_on_a_multiplexed_gateway_gets_no_token(monkeypatch):
+    """With several profiles in one process, an unscoped call must not get the default profile's token."""
+    from conftest import REAL_GET_SECRET
+    built = {}
+    _fake_hermes_modules(monkeypatch, None, built, multiplex=True)
+    assert REAL_GET_SECRET("GITHUB_TOKEN") is None and built == {}
+    _fake_hermes_modules(monkeypatch, None, built, multiplex=True, override="/profiles/beta")
+    assert REAL_GET_SECRET("GITHUB_TOKEN") == "built-/profiles/beta"

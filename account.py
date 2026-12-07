@@ -100,6 +100,10 @@ def get_secret(name: str) -> Optional[str]:
     this plugin exists to prevent, so the plugin reads the profile's secret mapping itself: the scope
     Hermes installed for this turn, or, with none installed (a single-profile process such as
     ``hermes github`` in a terminal), a fresh build of the profile's own scope.
+
+    On a gateway serving several profiles, a call with no scope installed belongs to no profile:
+    like Hermes' own ``get_secret`` (which raises there), it gets nothing, unless a profile home is
+    explicitly bound to the current context.
     """
     try:
         from agent import secret_scope
@@ -108,8 +112,14 @@ def get_secret(name: str) -> Optional[str]:
     try:
         scope = secret_scope.current_secret_scope()
         if scope is None:
-            from hermes_constants import get_hermes_home
-            scope = secret_scope.build_profile_secret_scope(get_hermes_home())
+            import hermes_constants
+            if secret_scope.is_multiplex_active():
+                home = hermes_constants.get_hermes_home_override()
+                if not home:
+                    return None  # no profile to speak for: never the gateway's default profile
+            else:
+                home = hermes_constants.get_hermes_home()
+            scope = secret_scope.build_profile_secret_scope(Path(home))
         value = scope.get(name)
     except Exception:  # pragma: no cover - defensive: no secret is better than a wrong one
         logger.debug("github: could not read the profile's secrets", exc_info=True)

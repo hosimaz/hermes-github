@@ -76,8 +76,10 @@ def test_gh_passes_its_exit_code_and_audits_writes(stub_gh, monkeypatch):
     assert run("gh", "issue", "close", "9") == 3
     assert [c["args"] for c in stub_gh()][1] == ["pr", "merge", "7", "--squash"]
     log = audit_lines("alpha")
-    assert [(e["action"], e["args"], e["exit"]) for e in log] == [
-        ("gh", "pr merge 7 --squash", 0), ("gh", "issue close 9", 3)]
+    assert [(e["action"], e["command"], e["exit"]) for e in log] == [("gh", "pr merge", 0), ("gh", "issue close", 3)]
+    assert run("gh", "secret", "set", "API_KEY", "--body", "s3cr3t-value", "-R", "o/r") == 3
+    assert audit_lines("alpha")[-1]["command"] == "secret set" and audit_lines("alpha")[-1]["repos"] == ["o/r"]
+    assert "s3cr3t-value" not in json.dumps(audit_lines("alpha"))
     assert "t" not in {v for e in log for v in e.values() if isinstance(v, str)}
 
 
@@ -94,6 +96,8 @@ def test_gh_commands_that_would_change_or_show_the_login_are_refused(stub_gh, ar
     (["pr", "list", "-Rx/y"], False),
     (["api", "repos/x/y/issues"], False),
     (["api", "/repos/team/anything/pulls?state=all"], True),
+    (["api", "-X", "POST", "repos/x/y/issues", "-f", "title=t"], False),
+    (["api", "--method", "POST", "/repos/o/r/issues"], True),
     (["repo", "clone", "x/y"], False),
     (["repo", "view", "https://github.com/o/r"], True),
     (["issue", "list"], True),  # no repository named: the token's own scope is the boundary

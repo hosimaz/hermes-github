@@ -188,12 +188,13 @@ def _gh_repos(args: List[str]) -> List[str]:
         elif a.startswith("-R") and len(a) > 2:
             found.append(a[2:])
     positional = [a for a in args if not a.startswith("-")]
-    if positional[:1] == ["api"] and len(positional) > 1:
-        path = positional[1].lstrip("/")
-        if path.startswith("repos/"):
-            bits = path.split("/")
-            if len(bits) >= 3:
-                found.append(f"{bits[1]}/{bits[2].split('?')[0]}")
+    if positional[:1] == ["api"]:
+        for word in positional[1:]:  # the path may follow flag values such as `-X POST`
+            path = word.lstrip("/")
+            if path.startswith("repos/"):
+                bits = path.split("/")
+                if len(bits) >= 3:
+                    found.append(f"{bits[1]}/{bits[2].split('?')[0]}")
     if positional[:1] == ["repo"] and len(positional) > 2 and positional[1] in (
             "view", "clone", "fork", "edit", "delete", "archive", "unarchive", "rename", "sync", "set-default"):
         found.append(positional[2])
@@ -209,7 +210,7 @@ def cmd_gh(acct: account.Account, args: List[str], runner=subprocess.run) -> int
     words = [a for a in args if not a.startswith("-")]
     if tuple(words[:2]) in _GH_BLOCKED:
         _err(f"`gh {' '.join(words[:2])}` is not available here: this profile is signed in through Hermes with its "
-             "own token (`hermes github setup` changes it); nothing else may sign gh in or out or print the token.")
+             "own token (`hermes github setup` changes it), so gh must not be signed in, out or switched here.")
         return EXIT_POLICY
     for repo in _gh_repos(args):
         if not acct.repo_allowed(repo):
@@ -223,7 +224,9 @@ def cmd_gh(acct: account.Account, args: List[str], runner=subprocess.run) -> int
     env = gh_env(acct)
     rc = runner([gh, *args], env=env).returncode
     if _is_write(words):
-        audit(acct, {"action": "gh", "via": "cli", "args": " ".join(args)[:300], "exit": rc})
+        # the command and repositories only: arguments can carry secrets (`gh secret set --body …`, `-f k=v`)
+        audit(acct, {"action": "gh", "via": "cli", "command": " ".join(words[:2]),
+                     **({"repos": sorted(set(repos))} if (repos := _gh_repos(args)) else {}), "exit": rc})
     return rc
 
 
