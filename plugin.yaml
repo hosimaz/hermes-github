@@ -1,0 +1,41 @@
+name: github
+label: GitHub
+kind: standalone
+version: 1.0.0
+manifest_version: 2
+api_version: 1
+requires_hermes: ">=0.22.5"
+license: GPL-3.0-only
+homepage: https://github.com/hosimaz/hermes-github
+tags: [github, git, gh, pull-requests, issues, ci]
+description: >
+  GitHub for Hermes Agent with one account per profile: tools for
+  repositories, issues, pull requests, reviews and CI checks, and `hermes
+  github` commands so that gh and git in the agent's terminal and its coding
+  sub-agents work as the profile's own account. A profile without its own token
+  gets an error, never another account. Repository allowlist, read-only switch
+  and an audit log.
+author: Hossein Mazrooei
+provides_tools:
+  - github_status
+  - github_repo
+  - github_list
+  - github_view
+  - github_checks
+  - github_create_issue
+  - github_comment
+  - github_create_pr
+  - github_review
+# Per profile: settings in that profile's config.yaml (plugins.entries.github.settings), the
+# token as GITHUB_TOKEN in that profile's .env. `hermes -p <profile> github setup` sets them.
+# Nothing is required at install time.
+config_schema:
+  repos: {"type": "str", "default": "", "label": "Repositories", "description": "Repositories the agent may work on, comma-separated: owner/name, or owner/* for every repository of an owner. Empty: every repository its token can reach."}
+  allow_write: {"type": "bool", "default": true, "label": "Allow writes", "description": "Let the agent open issues and pull requests, comment and review. Off: read only."}
+  git_name: {"type": "str", "default": "", "label": "Git author name", "description": "Commit author name set in repositories `hermes github clone` prepares. Empty: leave git's own setting."}
+  git_email: {"type": "str", "default": "", "label": "Git author email", "description": "Commit author email set in those repositories. Use an address verified on the agent's GitHub account so commits link to it."}
+  api_url: {"type": "str", "default": "https://api.github.com", "label": "API URL", "description": "GitHub API base URL. For GitHub Enterprise Server: https://HOST/api/v3"}
+  max_chars: {"type": "int", "default": 30000, "label": "Max characters", "description": "Most characters of a result returned to the agent at once."}
+  timeout: {"type": "int", "default": 60, "label": "Timeout (seconds)", "description": "Seconds to wait for GitHub."}
+  audit_log: {"type": "bool", "default": true, "label": "Audit log", "description": "Log every write and every use of the token by `hermes github` in the profile's plugin-data folder."}
+  token: {"type": "secret", "env": "GITHUB_TOKEN", "label": "Token", "description": "This agent's own GitHub token: a fine-grained personal access token of its own GitHub account, limited to the repositories it works on."}
