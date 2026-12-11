@@ -80,6 +80,31 @@ hermes github status
 
 The token must be the profile's **own**: in its `.env`, a secret source such as a vault, or Hermes' managed values. The plugin does not read `GITHUB_TOKEN` from the process environment. A token exported in a shell, or set by systemd for the whole gateway, is not the profile's and is ignored.
 
+## Pinning and updating
+
+Let Hermes install the plugin, so it knows where the plugin came from. There are two ways:
+
+```bash
+# Follow the repository: `update` moves to its newest commit
+hermes plugins install hosimaz/hermes-github --enable
+hermes plugins check-updates
+hermes plugins update github
+
+# Pin an exact release: nothing moves until you say so
+hermes plugins install hosimaz/hermes-github --ref <40-character commit SHA> --enable
+hermes plugins install hosimaz/hermes-github --ref <newer SHA> --force      # move the pin
+```
+
+Restart the gateway after either (`hermes gateway restart`).
+
+- **A pinned install refuses `hermes plugins update`**; move it with `install --force --ref`. Pin on production machines.
+- **Releases are tagged** (`v<version>`, see [CHANGELOG.md](CHANGELOG.md)). `git ls-remote https://github.com/hosimaz/hermes-github 'v*'` lists the commit SHA of each tag for `--ref`.
+- **Per profile:** Hermes installs into the profile it runs for and tracks the version there. Add `-p <profile>` to each command for every profile that should have the plugin.
+- **A folder you copied or symlinked** into `plugins/` loads, but Hermes does not track it and will not install over it: delete the copy or link first, then install. For a git clone you made yourself, `hermes plugins adopt github` starts tracking it.
+- **Several plugins at once:** a pack file (`hermes plugins pack install <file or URL>`) pins a set of plugins to exact commits.
+
+---
+
 ## Several agents on one machine
 
 Each profile has its own token, settings, `gh` config folder and audit log under its `plugin-data/github/`. On a gateway serving several profiles, a tool call, `hermes github …` in an agent's terminal, and git in a clone that agent set up all resolve to that agent's profile. A profile without a token gets *"GitHub is not configured for the Hermes profile …"*, and git in a clone bound to it stops instead of asking another helper.
