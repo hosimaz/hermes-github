@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.1 — 2026-12-12
+
+- The profile a gateway is started as now follows the same rule as every other profile when the gateway
+  serves several profiles. Hermes binds that profile a secret scope that also carries the gateway's
+  launch environment, and the plugin used it, so a credential set only in the gateway's environment
+  (a systemd `Environment=` or `EnvironmentFile=` line) was accepted there. The profile's own files are
+  now read instead. If that profile's credential is only in the gateway's environment, move it into the
+  profile's `.env` before upgrading.
+- The profile's own secrets are built once and kept for up to a minute (or until its `.env` changes)
+  instead of on every read.
+
 ## 1.0.0 — 2026-12-07
 
 First release.

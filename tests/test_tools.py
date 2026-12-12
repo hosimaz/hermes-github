@@ -218,6 +218,7 @@ def test_gh_token_is_accepted_when_github_token_is_absent(fake):
 def _fake_hermes_modules(monkeypatch, scope, built, multiplex=False, override=None):
     import sys
     import types
+    from conftest import REAL_GET_SECRET
     agent = types.ModuleType("agent")
     ss = types.ModuleType("agent.secret_scope")
     ss.current_secret_scope = lambda: scope
@@ -230,6 +231,30 @@ def _fake_hermes_modules(monkeypatch, scope, built, multiplex=False, override=No
     monkeypatch.setitem(sys.modules, "agent", agent)
     monkeypatch.setitem(sys.modules, "agent.secret_scope", ss)
     monkeypatch.setitem(sys.modules, "hermes_constants", hc)
+    REAL_GET_SECRET.__globals__["_OWN_SCOPES"].clear()
+    return ss, hc
+
+
+def test_launch_profile_scope_is_not_trusted_for_secrets(monkeypatch):
+    from conftest import REAL_GET_SECRET
+    """On a gateway serving several profiles Hermes binds the launch profile a scope that also holds the
+    launch environment. The profile's own files are read instead, so the environment is never used."""
+    built = {}
+    ss, hc = _fake_hermes_modules(monkeypatch, {"GITHUB_TOKEN": "from-launch-env"}, built, multiplex=True,
+                                  override="/profiles/echo")
+    ss.current_secret_scope_home = lambda: None
+    hc.get_process_hermes_home = lambda: Path("/profiles/echo")
+    assert REAL_GET_SECRET("GITHUB_TOKEN") == "built-/profiles/echo"
+
+
+def test_a_routed_profile_scope_is_the_answer(monkeypatch):
+    from conftest import REAL_GET_SECRET
+    built = {}
+    ss, hc = _fake_hermes_modules(monkeypatch, {"GITHUB_TOKEN": "routed"}, built, multiplex=True,
+                                  override="/profiles/beta")
+    ss.current_secret_scope_home = lambda: "/profiles/beta"
+    hc.get_process_hermes_home = lambda: Path("/profiles/echo")
+    assert REAL_GET_SECRET("GITHUB_TOKEN") == "routed" and built == {}
 
 
 def test_secret_comes_from_the_installed_scope_never_the_environment(monkeypatch):

@@ -14,7 +14,7 @@ import urllib.request
 from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import urlencode, urljoin, urlparse
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 API_VERSION = "2022-11-28"
 USER_AGENT = f"hermes-github/{VERSION}"
 
