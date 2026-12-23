@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 — 2026-12-23
+
+- When the agent opens a skill that names one of the plugin's hidden keys, or runs a command that reads
+  one, the result now carries a note saying the key is not there and what to use instead. An older skill
+  is so corrected as it is opened, before the agent tries it. Nothing is blocked or changed otherwise.
+
 ## 1.0.2 — 2026-12-23
 
 - The agent is told, in the tool descriptions and the skills, that `GITHUB_TOKEN` and `GH_TOKEN` are

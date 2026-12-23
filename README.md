@@ -126,7 +126,7 @@ Secret: `GITHUB_TOKEN` (or `GH_TOKEN`).
 - The token goes only in the `Authorization` header, only to the configured API's scheme, host and port. A redirect elsewhere is refused.
 - It is never in a tool result, an error, a log line or a command line. `gh` gets it in its environment and git gets it through the credential-helper protocol. The audit log records `gh` commands by name and repository only, since arguments can carry secrets.
 - An agent with a shell can obtain its own token (`hermes github credential get`), as git must. What it cannot do through the plugin is obtain another profile's.
-- Hermes hides `GITHUB_TOKEN` and `GH_TOKEN` from the commands the agent runs. Skills from before the plugin that call GitHub with `GITHUB_TOKEN` or `GH_TOKEN` from the terminal fail: remove them from the profile's `skills/` folder, or point them at the `github_*` tools.
+- Hermes hides `GITHUB_TOKEN` and `GH_TOKEN` from the commands the agent runs. Skills from before the plugin that call GitHub with `GITHUB_TOKEN` or `GH_TOKEN` from the terminal fail. The plugin tells the agent so when it opens such a skill or runs such a command; to clean up for good, remove those skills from the profile's `skills/` folder, or point them at the `github_*` tools.
 - The `repos` setting is a guard rail for the agent, not a security boundary. The token's own scope is the boundary, so use a fine-grained token limited to the agent's repositories.
 - Agents sharing one Unix user can read each other's files, including `.env`. Separate OS users are the hard boundary.
 - Issue and PR text is marked as untrusted in tool results.

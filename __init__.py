@@ -13,6 +13,7 @@ Modules (standard library only):
   * ``client``  — the GitHub REST client (token to the configured host only)
   * ``account`` — the active profile's settings and token, through Hermes
   * ``cli``     — ``hermes github …``: gh, clone, the git credential helper
+  * ``old_instructions`` — points the agent here when an older skill uses the token
 
 No scrub module: Hermes itself keeps ``GITHUB_TOKEN`` and ``GH_TOKEN`` out of
 every command the agent runs.
@@ -24,7 +25,7 @@ import logging
 from pathlib import Path
 from typing import Any, Callable
 
-from . import account, cli, ops
+from . import account, cli, old_instructions, ops
 from .schemas import SCHEMAS
 from .tools import TOOLS, TOOLSET
 
@@ -50,6 +51,10 @@ def _with_session(handler: Callable[..., str]) -> Callable[..., str]:
 
 def register(ctx: Any) -> None:
     account.bind(ctx)
+    try:
+        old_instructions.register(ctx)
+    except Exception:  # a missing note must not cost the tools
+        logger.warning("github: could not register the note for older skills", exc_info=True)
     for name, handler, available, emoji in TOOLS:
         schema = SCHEMAS[name]
         try:
