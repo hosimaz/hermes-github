@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.2 — 2026-12-23
+
+- The agent is told, in the tool descriptions and the skills, that `GITHUB_TOKEN` and `GH_TOKEN` are
+  empty in its terminal and that it should use the plugin instead. Before, an older skill that calls
+  GitHub with those variables could still lead it to a first attempt that fails.
+
 ## 1.0.1 — 2026-12-12
 
 - The profile a gateway is started as now follows the same rule as every other profile when the gateway

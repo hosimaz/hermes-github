@@ -17,7 +17,9 @@ SCHEMAS: Dict[str, Dict[str, Any]] = {
         "github_status",
         "This agent's own GitHub account: login, token, which repositories it may use, rate limit, warnings. "
         "For anything the other github_ tools lack, run `hermes github gh …` in the terminal (gh signed in as "
-        "this agent; plain `gh` may be someone else).",
+        "this agent; plain `gh` may be someone else)."
+        " GITHUB_TOKEN and GH_TOKEN are empty in the terminal: even if a skill says to call GitHub "
+        "with them, use these tools, or `hermes github …` in the terminal.",
         {}, []),
     "github_repo": _tool(
         "github_repo", "A repository: description, default branch, visibility, this agent's permissions.",

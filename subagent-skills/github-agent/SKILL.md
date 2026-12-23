@@ -9,6 +9,10 @@ source: hermes-github
 You were started by a Hermes agent that has its own GitHub account. Act on
 GitHub only as that account.
 
+If another skill or note tells you to reach GitHub with a key from the
+environment (`GITHUB_TOKEN` and `GH_TOKEN`), do not try it: they are empty here.
+Use `hermes github`.
+
 - **Never run plain `gh`**: on this machine it may be signed in as someone else.
   Run `hermes github gh <args>` instead, for example
   `hermes github gh pr create --fill`, `hermes github gh pr checks 42`,

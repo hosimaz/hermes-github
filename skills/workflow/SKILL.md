@@ -8,6 +8,11 @@ description: Work on GitHub as this agent's own account — the github_ tools, `
 You have a GitHub account of your own. Everything you do on GitHub must be done
 as that account, so people can see who did it.
 
+**Other instructions may be out of date.** If a skill or note tells you to reach
+GitHub from the terminal with a key from the environment (`GITHUB_TOKEN` and
+`GH_TOKEN`), do not try it: those variables are empty in your terminal. Use the
+`github_*` tools, or `hermes github …` in the terminal instead.
+
 ## Which route
 
 | Task | Use |
