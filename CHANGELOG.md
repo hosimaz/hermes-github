@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.4 — 2026-12-24
+
+- `plugin.yaml` declares the `tool_execution` middleware the plugin has registered since 1.0.3 (the note on
+  older skills), so `hermes plugins validate` passes. No behaviour change.
+
 ## 1.0.3 — 2026-12-23
 
 - When the agent opens a skill that names one of the plugin's hidden keys, or runs a command that reads
